@@ -1,7 +1,7 @@
 ----------------------------------------------------------------
-Wed Nov 18 14:10:43 GMT 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.17.1.0 - (1913217): instance a816c00e-01a1-eefe-e1b9-000008d3fdd0 
-on database directory /Users/gracjanswierkot/IdeaProjects/HappyShop2026/happyShopDB with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@4617c264 
+Tue Dec 01 08:49:07 GMT 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.17.1.0 - (1913217): instance a816c00e-01a2-30cb-1cb6-000008d67460 
+on database directory /Users/gracjanswierkot/IdeaProjects/HappyShop2026/happyShopDB with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@279f2327 
 Loaded from file:/Users/gracjanswierkot/.m2/repository/org/apache/derby/derby/10.17.1.0/derby-10.17.1.0.jar
 java.vendor=Eclipse Adoptium
 java.runtime.version=25.0.4.1+1-LTS
