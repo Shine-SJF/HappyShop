@@ -4,8 +4,8 @@ module ci553.happyshop {
     requires javafx.graphics;
     requires org.jspecify;
 
-    // Uncomment the following line when running tests in IntelliJ:
-    // requires org.junit.jupiter.api;
+     //Uncomment the following line when running tests in IntelliJ:
+     requires org.junit.jupiter.api;
 
     opens ci553.happyshop;
     opens ci553.happyshop.client;
