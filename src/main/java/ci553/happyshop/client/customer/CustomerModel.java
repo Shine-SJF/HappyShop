@@ -14,8 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-// This class includes TODO comments in addToTrolley() and checkout()
-// indicating possible extension ideas to explore.
+// CustomerModel: handles search, trolley and checkout logic for the customer client..
 public class CustomerModel {
     public CustomerView cusView; //part of MVC
     private DatabaseRW databaseRW; //Interface type, not specific implementation
@@ -23,6 +22,7 @@ public class CustomerModel {
 
     private Product searchResult =null; // product found from search
     private Trolley trolley =  new Trolley(); // holds the products currently in the customer's trolley
+    private RemoveProductNotifier removeProductNotifier; // shows a message when products are removed at checkout
 
     // Data passed to CustomerView for UI updates (including search, trolley and receipt page)
     private String searchResultImageName = "imageHolder.jpg";
@@ -74,10 +74,9 @@ public class CustomerModel {
     }
 
     void addToTrolley(){
+        closeRemovalNotifier();
         if(searchResult != null){
-            // Add the selected product to the trolley.
-            // Currently this simply appends the product to the end of the list.
-            // TODO: Improve the organisation of the trolley (see class Trolley).
+            // Add the selected product; the trolley merges duplicates and keeps itself sorted by ID.
             trolley.addProduct(searchResult);
             // Build a formatted string so the trolley contents can be displayed in the UI
             trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
@@ -91,6 +90,7 @@ public class CustomerModel {
     }
 
     public void checkOut()  {
+        closeRemovalNotifier();
         if(!trolley.getProducts().isEmpty()){
             // Group the products in the trolley by productId to optimize stock checking
             // Check the database for sufficient stock for all products in the trolley.
@@ -124,15 +124,22 @@ public class CustomerModel {
                             .append(p.getStockQuantity()).append(" available, ")
                             .append(p.getOrderedQuantity()).append(" requested)\n");
                 }
-                searchResult =null;
+                searchResult = null;
 
-                //TODO
-                // Add the following logic here:
-                // 1. Remove products with insufficient stock from the trolley.
-                // 2. Trigger a message window to notify the customer about the insufficient stock, rather than directly changing displayLaSearchResult.
-                //You can use the provided RemoveProductNotifier class and its showRemovalMsg method for this purpose.
-                //remember close the message window where appropriate (using method closeNotifierWindow() of RemoveProductNotifier class)
-                searchResultProductText = "Checkout failed due to insufficient stock for the following products:\n" + errorMsg.toString();
+                // Remove products with insufficient stock from the trolley
+                for (Product p : insufficientProducts) {
+                    trolley.removeProductById(p.getProductId());
+                }
+                trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
+
+                // Notify the customer in a message window
+                if (removeProductNotifier == null) {
+                    removeProductNotifier = new RemoveProductNotifier();
+                    removeProductNotifier.cusView = cusView;
+                }
+                removeProductNotifier.showRemovalMsg(errorMsg.toString());
+
+                searchResultProductText = "Some products were removed from your trolley due to insufficient stock.";
                 System.out.println("stock is not enough");
             }
         }
@@ -163,7 +170,14 @@ public class CustomerModel {
         return new ArrayList<>(grouped.values());
     }
 
+    private void closeRemovalNotifier() {
+        if (removeProductNotifier != null) {
+            removeProductNotifier.closeNotifierWindow();
+        }
+    }
+
     void cancel(){
+        closeRemovalNotifier();
         trolley.clear();
         trolleyContentsText ="";
         updateView();
