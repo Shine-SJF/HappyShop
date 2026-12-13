@@ -14,16 +14,19 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.stage.Stage;
+import javafx.animation.ScaleTransition;
+import javafx.scene.effect.DropShadow;
+import javafx.util.Duration;
 
 /**
  * The CustomerView is separated into two sections by a line :
- *
+ * <p>
  * 1. Search Page – Always visible, allowing customers to browse and search for products.
  * 2. the second page – display either the Trolley Page or the Receipt Page
- *    depending on the current context. Only one of these is shown at a time.
+ * depending on the current context. Only one of these is shown at a time.
  */
 
-public class CustomerView  {
+public class CustomerView {
     public CustomerController cusController;
 
     private final int WIDTH = UIStyle.customerWinWidth;
@@ -36,8 +39,8 @@ public class CustomerView  {
 
     TextField tfId; //for user input on the search page. Made accessible so it can be accessed or modified by CustomerModel
     TextField tfKeyword; // part of the product description
-                         // for user input on the search page.
-                         // Optional extension: made accessible so it can be accessed by CustomerModel
+    // for user input on the search page.
+    // Optional extension: made accessible so it can be accessed by CustomerModel
 
     //four UI controls needs updating when program going on
     private ImageView ivProduct; //image area in searchPage
@@ -69,9 +72,9 @@ public class CustomerView  {
         Scene scene = new Scene(hbRoot, WIDTH, HEIGHT);
         window.setScene(scene);
         window.setTitle("🛒 HappyShop Standard Customer Client");
-        WinPosManager.registerWindow(window,WIDTH,HEIGHT); //calculate position x and y for this window
+        WinPosManager.registerWindow(window, WIDTH, HEIGHT); //calculate position x and y for this window
         window.show();
-        viewWindow=window;// Sets viewWindow to this window for future reference and management.
+        viewWindow = window;// Sets viewWindow to this window for future reference and management.
     }
 
     private VBox createSearchPage() {
@@ -93,14 +96,16 @@ public class CustomerView  {
         tfKeyword.setStyle(UIStyle.customerTextFieldStyle);
         HBox hbName = new HBox(10, laKeyword, tfKeyword);
 
-        Label laPlaceHolder = new Label(  " ".repeat(15)); //create left-side spacing so that this HBox aligns with others in the layout.
+        Label laPlaceHolder = new Label(" ".repeat(15)); //create left-side spacing so that this HBox aligns with others in the layout.
         Button btnSearch = new Button("Search");
         btnSearch.setStyle(UIStyle.buttonStyle);
+        addHoverEffect(btnSearch);
         btnSearch.setOnAction(this::buttonClicked);
         Button btnAddToTrolley = new Button("Add to Trolley");
         btnAddToTrolley.setStyle(UIStyle.buttonStyle);
+        addHoverEffect(btnAddToTrolley);
         btnAddToTrolley.setOnAction(this::buttonClicked);
-        HBox hbBtns = new HBox(10, laPlaceHolder,btnSearch, btnAddToTrolley);
+        HBox hbBtns = new HBox(10, laPlaceHolder, btnSearch, btnAddToTrolley);
 
         ivProduct = new ImageView("imageHolder.jpg");
         ivProduct.setFitHeight(60);
@@ -129,17 +134,19 @@ public class CustomerView  {
 
         taTrolley = new TextArea();
         taTrolley.setEditable(false);
-        taTrolley.setPrefSize(WIDTH/2, HEIGHT-50);
+        taTrolley.setPrefSize(WIDTH / 2, HEIGHT - 50);
 
         Button btnCancel = new Button("Cancel");
         btnCancel.setOnAction(this::buttonClicked);
         btnCancel.setStyle(UIStyle.buttonStyle);
+        addHoverEffect(btnCancel);
 
         Button btnCheckout = new Button("Check Out");
         btnCheckout.setOnAction(this::buttonClicked);
         btnCheckout.setStyle(UIStyle.buttonStyle);
+        addHoverEffect(btnCheckout);
 
-        HBox hbBtns = new HBox(10, btnCancel,btnCheckout);
+        HBox hbBtns = new HBox(10, btnCancel, btnCheckout);
         hbBtns.setStyle("-fx-padding: 15px;");
         hbBtns.setAlignment(Pos.CENTER);
 
@@ -156,11 +163,11 @@ public class CustomerView  {
 
         taReceipt = new TextArea();
         taReceipt.setEditable(false);
-        taReceipt.setPrefSize(WIDTH/2, HEIGHT-50);
+        taReceipt.setPrefSize(WIDTH / 2, HEIGHT - 50);
 
         Button btnCloseReceipt = new Button("OK & Close"); //btn for closing receipt and showing trolley page
         btnCloseReceipt.setStyle(UIStyle.buttonStyle);
-
+        addHoverEffect(btnCloseReceipt);
         btnCloseReceipt.setOnAction(this::buttonClicked);
 
         vbReceiptPage = new VBox(15, laPageTitle, taReceipt, btnCloseReceipt);
@@ -170,14 +177,41 @@ public class CustomerView  {
         return vbReceiptPage;
     }
 
+    private void addHoverEffect(Button button) {
+        DropShadow dropShadow = new DropShadow();
+        dropShadow.setRadius(10.0);
+        dropShadow.setOffsetX(2.0);
+        dropShadow.setOffsetY(4.0);
+        dropShadow.setColor(Color.web("#6a0dad"));
+
+        ScaleTransition grow = new ScaleTransition(Duration.millis(120), button);
+        grow.setToX(1.08);
+        grow.setToY(1.08);
+
+        ScaleTransition shrink = new ScaleTransition(Duration.millis(120), button);
+        shrink.setToX(1.0);
+        shrink.setToY(1.0);
+
+        button.setOnMouseEntered(e -> {
+            button.setEffect(dropShadow);
+            shrink.stop();
+            grow.playFromStart();
+        });
+        button.setOnMouseExited(e -> {
+            button.setEffect(null);
+            grow.stop();
+            shrink.playFromStart();
+        });
+    }
+
 
     private void buttonClicked(ActionEvent event) {
-        Button btn = (Button)event.getSource();
+        Button btn = (Button) event.getSource();
         String action = btn.getText();
-        if(action.equals("Add to Trolley")){
+        if (action.equals("Add to Trolley")) {
             showTrolleyOrReceiptPage(vbTrolleyPage); //ensure trolleyPage shows if the last customer did not close their receiptPage
         }
-        if(action.equals("OK & Close")){
+        if (action.equals("OK & Close")) {
             showTrolleyOrReceiptPage(vbTrolleyPage);
         }
         cusController.doAction(action);
@@ -205,6 +239,6 @@ public class CustomerView  {
 
     WindowBounds getWindowBounds() {
         return new WindowBounds(viewWindow.getX(), viewWindow.getY(),
-                  viewWindow.getWidth(), viewWindow.getHeight());
+                viewWindow.getWidth(), viewWindow.getHeight());
     }
 }
