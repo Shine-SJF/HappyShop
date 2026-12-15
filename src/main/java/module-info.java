@@ -2,6 +2,11 @@ module ci553.happyshop {
     requires javafx.controls;
     requires java.sql;
     requires javafx.graphics;
+    requires javafx.fxml;
+    requires java.desktop;
+    opens com.atmbanksimulator to javafx.fxml;
+    exports com.atmbanksimulator;
+
 
     // Uncomment the following line when running tests in IntelliJ:
     // requires org.junit.jupiter.api;
