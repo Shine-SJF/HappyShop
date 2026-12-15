@@ -7,6 +7,9 @@ import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.utility.StorageLocation;
 import ci553.happyshop.utility.ProductListFormatter;
+import ci553.happyshop.payment.AtmPaymentAdapter;
+import ci553.happyshop.payment.PaymentProcessor;
+import com.atmbanksimulator.Bank;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -92,6 +95,15 @@ public class CustomerModel {
     public void checkOut()  {
         closeRemovalNotifier();
         if(!trolley.getProducts().isEmpty()){
+            double total= 0;
+            for (Product p : trolley.getProducts()) {
+                total += p.getUnitPrice() * p.getOrderedQuantity();
+            }
+            if (!payments.pay("10001", "11111", total)) {
+                searchResultProductText = "Payment failed. Please check your balance.";
+                updateView();
+                return;
+            }
             // Group the products in the trolley by productId to optimize stock checking
             // Check the database for sufficient stock for all products in the trolley.
             // If any products are insufficient, the update will be rolled back.
@@ -199,6 +211,13 @@ public class CustomerModel {
             searchResultImageName = "imageHolder.jpg";
         }
         cusView.update(searchResultImageName, searchResultProductText, trolleyContentsText, receiptContentsText);
+    }
+    private final PaymentProcessor payments = createPayments();
+
+    private static PaymentProcessor createPayments() {
+        Bank bank = new Bank();
+        bank.addBankAccount("10001", "11111", 500, "standard"); // number, password, balance, type
+        return new AtmPaymentAdapter(bank);
     }
      // extra notes:
      //Path.toUri(): Converts a Path object (a file or a directory path) to a URI object.
