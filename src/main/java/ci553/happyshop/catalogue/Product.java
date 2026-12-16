@@ -77,16 +77,14 @@ public class Product implements Comparable<Product> {
                           proId, unitPrice,proDescription, stockQuantity);
         return productInfo;
     }
-
-
-    /** alternative constructors retained for possible future use.
+    /**
+     * Creates a product for the trolley with the given ID, description, unit
+     * price and ordered quantity. The image name and stock quantity are not set.
      *
-    public Product(String id, String des, double aPrice, int orderedQuantity) {
-        proId = id;
-        proDescription = des;
-        unitPrice = aPrice;
-        this.orderedQuantity = orderedQuantity;
-    }
+     * @param id       the product ID
+     * @param des      the product description
+     * @param aPrice   the price of one unit
+     * @param quantity the quantity ordered
      */
     public Product(String id, String des, double aPrice, int quantity) {
         proId = id;

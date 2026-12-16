@@ -177,6 +177,15 @@ public class CustomerView {
         return vbReceiptPage;
     }
 
+    /**
+     * Adds a hover effect to a button.
+     * While the mouse is over the button, a purple drop shadow is shown and the
+     * button scales up slightly. When the mouse leaves, the shadow is removed and
+     * the button returns to its normal size.
+     *
+     * @param button the button to apply the effect to
+     */
+
     private void addHoverEffect(Button button) {
         DropShadow dropShadow = new DropShadow();
         dropShadow.setRadius(10.0);
@@ -184,6 +193,7 @@ public class CustomerView {
         dropShadow.setOffsetY(4.0);
         dropShadow.setColor(Color.web("#6a0dad"));
 
+        // 120 ms scale transitions: grow to 1.08x, shrink back to 1.0
         ScaleTransition grow = new ScaleTransition(Duration.millis(120), button);
         grow.setToX(1.08);
         grow.setToY(1.08);
@@ -192,6 +202,7 @@ public class CustomerView {
         shrink.setToX(1.0);
         shrink.setToY(1.0);
 
+        // stop the opposite animation first so quick mouse movements don't clash
         button.setOnMouseEntered(e -> {
             button.setEffect(dropShadow);
             shrink.stop();
