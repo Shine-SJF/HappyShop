@@ -99,6 +99,8 @@ public class CustomerModel {
             for (Product p : trolley.getProducts()) {
                 total += p.getUnitPrice() * p.getOrderedQuantity();
             }
+            // Take payment from the fixed test account before checking stock.
+            // Note: if stock is then insufficient, the payment is not refunded.
             if (!payments.pay("10001", "11111", total)) {
                 searchResultProductText = "Payment failed. Please check your balance.";
                 updateView();
@@ -212,8 +214,12 @@ public class CustomerModel {
         }
         cusView.update(searchResultImageName, searchResultProductText, trolleyContentsText, receiptContentsText);
     }
+    // Payment goes through the PaymentProcessor interface, so the ATM code behind it can be swapped.
     private final PaymentProcessor payments = createPayments();
-
+    /**
+     * Creates the payment system used by checkout. It sets up an ATM Bank with
+     * one test account (10001, password 11111, balance 500) and wraps it in an AtmPaymentAdapter.
+     */
     private static PaymentProcessor createPayments() {
         Bank bank = new Bank();
         bank.addBankAccount("10001", "11111", 500, "standard"); // number, password, balance, type
