@@ -58,9 +58,42 @@ public class Trolley {
      *     }
      * }
      */
+
     public void addProduct(Product product) {
-        products.add(product); // product is appended to the end of the trolley
+
+        //Creates a loop through the products that are in the trolley already
+        for (int i = 0; i < products.size(); i++) {
+
+            Product existingProduct = products.get(i);
+
+            //Checks to see if the product is already in the trolley
+            if (existingProduct.getProductId().equals(product.getProductId())) {
+
+                //Adds the new quantity to the existing one
+                int newQuantity = existingProduct.getOrderedQuantity()
+                        + product.getOrderedQuantity();
+
+                //Updates the quantity with the new amount
+                existingProduct.setOrderedQuantity(newQuantity);
+
+                return;
+            }
+        }
+
+        //Creates a copy if the product isn't already in the trolley
+        Product productCopy = new Product(
+                product.getProductId(),
+                product.getProductDescription(),
+                product.getProductImageName(),
+                product.getUnitPrice(),
+                product.getOrderedQuantity(),
+                product.getStockQuantity()
+        );
+
+        //Adds that new product to the trolley
+        products.add(productCopy);
     }
+
 
     public ArrayList<Product> getProducts() {
         return products;
