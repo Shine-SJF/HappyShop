@@ -23,6 +23,7 @@ public class CustomerModel {
 
     private Product searchResult =null; // product found from search
     private Trolley trolley =  new Trolley(); // holds the products currently in the customer's trolley
+    private RemoveProductNotifier removeNotifier; // this will show the shortage message window
 
     // Data passed to CustomerView for UI updates (including search, trolley and receipt page)
     private String searchResultImageName = "imageHolder.jpg";
@@ -42,6 +43,7 @@ public class CustomerModel {
 
     // Dependency Injection via constructor
     public CustomerModel(DatabaseRW databaseRW){
+
         this.databaseRW = databaseRW;
     }
 
@@ -91,6 +93,14 @@ public class CustomerModel {
     }
 
     public void checkOut()  {
+        if (removeNotifier == null){
+            removeNotifier = new RemoveProductNotifier();
+            removeNotifier.cusView = cusView;
+        }
+
+        //This will remove any previus or old pop up
+        removeNotifier.closeNotifierWindow();
+
         if(!trolley.getProducts().isEmpty()){
             // Group the products in the trolley by productId to optimize stock checking
             // Check the database for sufficient stock for all products in the trolley.
@@ -114,6 +124,8 @@ public class CustomerModel {
                         theOrder.getOrderedDateTime(),
                         ProductListFormatter.buildString(theOrder.getProductList())
                 );
+                // This will close the popup once the checkout has worked
+                removeNotifier.closeNotifierWindow();
                 System.out.println(receiptContentsText);
             }
             else{ // Some products have insufficient stock — build an error message to inform the customer
@@ -132,7 +144,18 @@ public class CustomerModel {
                 // 2. Trigger a message window to notify the customer about the insufficient stock, rather than directly changing displayLaSearchResult.
                 //You can use the provided RemoveProductNotifier class and its showRemovalMsg method for this purpose.
                 //remember close the message window where appropriate (using method closeNotifierWindow() of RemoveProductNotifier class)
-                searchResultProductText = "Checkout failed due to insufficient stock for the following products:\n" + errorMsg.toString();
+
+                //To do No. 1 - will remove any unavailable stock
+                for(Product p : insufficientProducts){
+                    trolley.removeProductById(p.getProductId());
+                }
+
+                //Will refresh the trolley display
+                trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
+                receiptContentsText = "";
+                // will show the popup notification
+                removeNotifier.showRemovalMsg(errorMsg.toString());
+                searchResultProductText = "Checkout failed, some products were removed from the trolley.";
                 System.out.println("stock is not enough");
             }
         }
@@ -166,6 +189,10 @@ public class CustomerModel {
     void cancel(){
         trolley.clear();
         trolleyContentsText ="";
+        // this will close the notifier window when a customer cancels their trolley
+        if (removeNotifier !=null){
+            removeNotifier.closeNotifierWindow();
+        }
         updateView();
     }
     void closeReceipt(){
