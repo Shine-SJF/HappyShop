@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
+
 // This class includes TODO comments in addToTrolley() and checkout()
 // indicating possible extension ideas to explore.
 public class CustomerModel {
@@ -48,7 +49,32 @@ public class CustomerModel {
     //SELECT productID, description, image, unitPrice,inStock quantity
     void search(){
         String productId = cusView.tfId.getText().trim();
-        if(!productId.isEmpty()){
+        //this will read the key word same as how the above line reads the ID
+        String keyword = cusView.tfKeyword.getText().trim();
+
+        if(!keyword.isEmpty()){
+            ArrayList<Product> results = databaseRW.searchProducts(keyword);
+            if(results.isEmpty()){
+                searchResult = null;
+                searchResultProductText = "No products found matching the keyword: " + keyword;
+                System.out.println("NO products found matching keyword: " + keyword);
+            }
+            else{
+                searchResult = results.get(0);
+                StringBuilder resultsText = new StringBuilder();
+                resultsText.append(results.size()).append(" product(s) found:\n\n");
+                for(Product p : results){
+                    resultsText.append(p.getProductId())
+                            .append(" | £").append(String.format("%.2f", p.getUnitPrice()))
+                            .append(" | ").append(p.getProductDescription())
+                            .append(" | Stock: ").append(p.getStockQuantity())
+                            .append("\n");
+                }
+                searchResultProductText = resultsText.toString();
+                System.out.println(searchResultProductText);
+            }
+        }
+        else if(!productId.isEmpty()){
             searchResult = databaseRW.searchProductById(productId); //search database
             if(searchResult != null && searchResult.getStockQuantity()>0){
                 double unitPrice = searchResult.getUnitPrice();
@@ -65,10 +91,11 @@ public class CustomerModel {
                 searchResultProductText = "No Product was found with ID " + productId;
                 System.out.println("No Product was found with ID " + productId);
             }
-        }else{
+        }
+        else{
             searchResult =null;
-            searchResultProductText = "Please type ProductID";
-            System.out.println("Please type ProductID.");
+            searchResultProductText = "Please type ProductID or a keyword";
+            System.out.println("Please type a ProductID or a keyword.");
         }
         updateView();
     }
