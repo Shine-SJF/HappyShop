@@ -69,7 +69,20 @@ public class Product implements Comparable<Product> {
         return this.proId.compareTo(otherProduct.proId); // Sort by proId alphabetically (ascending);
     }
 
-    @Override
+    @Override /** products are equal when they have same ID matches compareto which also orders via ID
+     if o is = to products w same ID it returns true*/
+    public boolean equals(Object o){
+        if (this == o) return true;
+        if(!(o instanceof Product)) return false;
+        Product other = (Product) o;
+        return Objects.equals(proId, other.proId);
+
+    }
+
+    @Override //returns a hash code based on product id so that equals products have same hash codes
+    public int hashCode(){
+        return Objects.hashCode(proId);
+    }
     // Creates a formatted string containing ID, price (with 2 decimal places), stock amount, and description
     // Used in the Warehouse search page to display searched product information
     public String toString() {

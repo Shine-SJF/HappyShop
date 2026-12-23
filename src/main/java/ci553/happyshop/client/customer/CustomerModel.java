@@ -23,7 +23,7 @@ public class CustomerModel {
     private Product searchResult = null; // product found from search
     private Trolley trolley = new OrangisedTrolley(); // holds the products currently in the customer's trolley
     // Notice window shown when products have insufficient stock
-    private RemoveProductNotifier removeProductNotifier;
+    public RemoveProductNotifier removeProductNotifier;
 
     // Data passed to CustomerView for UI updates (including search, trolley and receipt page)
     private String searchResultImageName = "imageHolder.jpg";
@@ -105,7 +105,7 @@ public class CustomerModel {
                 // Trolley isnt going to be reset as cus can add more to hit min payment just noto comes
 
                 searchResult = null;
-                searchResultProductText = e.getMessage() + "\nMinimum order amount is $5. Please add more to your basket";
+                searchResultProductText = e.getMessage() + "\nMinimum order amount is £5. Please add more to your basket";
                 System.out.println(e.getMessage());
                 updateView();
                 return;
@@ -122,6 +122,7 @@ public class CustomerModel {
                 OrderHub orderHub = OrderHub.getOrderHub();
                 Order theOrder = orderHub.newOrder(trolley.getProducts());
                 trolley.clear();
+                closeNotifier();
                 trolleyContentsText = "";
                 searchResult = null;
                 searchResultProductText = "Thank you for shopping with us.";
@@ -154,10 +155,7 @@ public class CustomerModel {
                 }
                 trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
 
-                closeNotifier();
-                removeProductNotifier = new RemoveProductNotifier();
-                removeProductNotifier.cusView = cusView;
-                removeProductNotifier.showRemovalMsg(errorMsg.toString());
+                showNotice(errorMsg.toString());
 
                 searchResultProductText = "Checkout failed due to insufficient stock for the following products:\n" + errorMsg.toString();
                 System.out.println("stock is not enough");
@@ -169,15 +167,20 @@ public class CustomerModel {
         updateView();
     }
 
-    private void closeNotifier() {
-        if (removeProductNotifier != null) {
+    private void showNotice(String msg) { // shows a msg inside the notice window if its been set
+        if (removeProductNotifier != null){
+            removeProductNotifier.showRemovalMsg(msg);
+        }
+    }
+    // closes notice window if its has been set and is open
+    private void closeNotifier(){
+        if(removeProductNotifier != null){
             removeProductNotifier.closeNotifierWindow();
-            removeProductNotifier = null;
         }
     }
 
     // calls throw if any order quant is above max_quant
-    private void validateQuant(Trolley trolley) throws ExcessOrderQuantExcption {
+      void validateQuant(Trolley trolley) throws ExcessOrderQuantExcption {
         ArrayList<Product> tooMany = new ArrayList<>();
         for (Product p : trolley.getProducts()) {
             if (p.getOrderedQuantity() > MAX_QUANT) {
@@ -190,7 +193,7 @@ public class CustomerModel {
         }
     }
 
-    private void validatePayment(Trolley trolley) throws UnderMinPaymentExpt {
+      void validatePayment(Trolley trolley) throws UnderMinPaymentExpt {
         double total = 0;
         for (Product p : trolley.getProducts()) {
             total += p.getUnitPrice() * p.getOrderedQuantity();
@@ -214,10 +217,7 @@ public class CustomerModel {
         }
         searchResult = null;
         trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
-        closeNotifier();
-        removeProductNotifier = new RemoveProductNotifier();
-        removeProductNotifier.cusView = cusView;
-        removeProductNotifier.showRemovalMsg(msg.toString());
+        showNotice(msg.toString());
         searchResultProductText = "Removed some products to fix the maximum order quantity. Please see the notice window for more info";
     }
 
