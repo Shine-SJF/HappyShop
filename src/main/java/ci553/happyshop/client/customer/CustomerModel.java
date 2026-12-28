@@ -1,6 +1,7 @@
 package ci553.happyshop.client.customer;
 
 import ci553.happyshop.catalogue.Order;
+import ci553.happyshop.catalogue.OrganisedTrolley;
 import ci553.happyshop.catalogue.Product;
 import ci553.happyshop.catalogue.Trolley;
 import ci553.happyshop.storageAccess.DatabaseRW;
@@ -18,12 +19,18 @@ import java.util.Map;
 // indicating possible extension ideas to explore.
 public class CustomerModel {
     public CustomerView cusView; //part of MVC
-    private DatabaseRW databaseRW; //Interface type, not specific implementation
-                                  //Benefits: Flexibility: Easily change the database implementation.
-
+    private DatabaseRW databaseRW; // Interface type, not specific implementation
+                                   //Benefits: Flexibility: Easily change the database implementation.
     private Product searchResult =null; // product found from search
-    private Trolley trolley =  new Trolley(); // holds the products currently in the customer's trolley
+    private Trolley trolley; // holds the products currently in the customer's trolley
 
+    public CustomerModel(DatabaseRW databaseRW){
+        this.databaseRW = databaseRW;
+        this.trolley = createTrolley();
+    }
+    protected Trolley createTrolley(){
+        return new Trolley();
+    }
     // Data passed to CustomerView for UI updates (including search, trolley and receipt page)
     private String searchResultImageName = "imageHolder.jpg";
                     // Image file name representing the current search result.
@@ -41,9 +48,6 @@ public class CustomerModel {
                 // used for display in the Receipt page
 
     // Dependency Injection via constructor
-    public CustomerModel(DatabaseRW databaseRW){
-        this.databaseRW = databaseRW;
-    }
 
     //SELECT productID, description, image, unitPrice,inStock quantity
     void search(){

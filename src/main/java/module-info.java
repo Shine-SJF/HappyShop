@@ -2,9 +2,10 @@ module ci553.happyshop {
     requires javafx.controls;
     requires java.sql;
     requires javafx.graphics;
+    //requires org.junit.jupiter.api;
 
-    // Uncomment the following line when running tests in IntelliJ:
-    // requires org.junit.jupiter.api;
+
+    //requires org.junit.jupiter.api;
 
     opens ci553.happyshop;
     opens ci553.happyshop.client;
