@@ -78,15 +78,16 @@ public class CustomerModel {
     }
 
     void addToTrolley(){
-        if(searchResult != null){
+        String currentID = cusView.tfId.getText().trim();
+        if(searchResult != null && searchResult.getProductId().equals(currentID)){
             // Add the selected product to the trolley.
             // Currently this simply appends the product to the end of the list.
-            // TODO: Improve the organisation of the trolley (see class Trolley).
             trolley.addProduct(searchResult);
             // Build a formatted string so the trolley contents can be displayed in the UI
             trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
         }
         else{
+            searchResult =null;
             searchResultProductText = "Please search and get an available product before adding to trolley";
             System.out.println("must search and get an available product before add to trolley");
         }
