@@ -15,8 +15,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-// This class includes TODO comments in addToTrolley() and checkout()
-// indicating possible extension ideas to explore.
 public class CustomerModel {
     public CustomerView cusView; //part of MVC
     private DatabaseRW databaseRW; // Interface type, not specific implementation
@@ -49,33 +47,43 @@ public class CustomerModel {
                 // used for display in the Receipt page
 
     // Dependency Injection via constructor
-
     //SELECT productID, description, image, unitPrice,inStock quantity
     void search(){
         String productId = cusView.tfId.getText().trim();
         if(!productId.isEmpty()){
-            searchResult = databaseRW.searchProductById(productId); //search database
-            if(searchResult != null && searchResult.getStockQuantity()>0){
-                double unitPrice = searchResult.getUnitPrice();
-                String description = searchResult.getProductDescription();
-                int stock = searchResult.getStockQuantity();
-
-                String baseInfo = String.format("Product_Id: %s\n%s,\nPrice: £%.2f", productId, description, unitPrice);
-                String quantityInfo = stock < 100 ? String.format("\n%d units left.", stock) : "";
-                searchResultProductText = baseInfo + quantityInfo;
-                System.out.println(searchResultProductText);
-            }
-            else{
-                searchResult =null;
-                searchResultProductText = "No Product was found with ID " + productId;
-                System.out.println("No Product was found with ID " + productId);
-            }
-        }else{
-            searchResult =null;
+            Product found = databaseRW.searchProductById(productId);
+            applySearchResult(productId, found);          // ← decision logic extracted
+        } else {
+            searchResult = null;
             searchResultProductText = "Please type ProductID";
             System.out.println("Please type ProductID.");
         }
         updateView();
+    }
+
+    // Decides searchResult and the display text from a looked-up product.
+    // Separated from the view so it can be unit-tested directly.
+    void applySearchResult(String productId, Product product){
+        if (product == null) {
+            searchResult = null;
+            searchResultProductText = "No product was found with ID " + productId;
+            System.out.println(searchResultProductText);
+
+        } else if (product.getStockQuantity() <= 0) {
+            searchResult = null;
+            searchResultProductText = "Product " + productId + " is currently out of stock";
+            System.out.println(searchResultProductText);
+
+        } else {
+            searchResult = product;
+            double unitPrice = product.getUnitPrice();
+            String description = product.getProductDescription();
+            int stock = product.getStockQuantity();
+            String baseInfo = String.format("Product_Id: %s\n%s,\nPrice: £%.2f", productId, description, unitPrice);
+            String quantityInfo = stock < 100 ? String.format("\n%d units left.", stock) : "";
+            searchResultProductText = baseInfo + quantityInfo;
+            System.out.println(searchResultProductText);
+        }
     }
 
     void addToTrolley(){
@@ -201,4 +209,7 @@ public class CustomerModel {
     public Trolley getTrolley() {
         return trolley;
     }
+    String getSearchResultText() { return searchResultProductText; }
+
+    Product getSearchResult() { return searchResult; }
 }
