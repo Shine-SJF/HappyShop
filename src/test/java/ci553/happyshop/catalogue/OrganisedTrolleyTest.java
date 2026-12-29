@@ -30,4 +30,15 @@ class OrganisedTrolleyTest {
         assertEquals("0002", items.get(1).getProductId());
         assertEquals("0003", items.get(2).getProductId());
     }
+
+    @Test
+    void addProduct_sameObjectAddedThreeTimes_quantityIsThree() {
+        OrganisedTrolley trolley = new OrganisedTrolley();
+        Product p = new Product("0001", "40-inch TV", "0001.jpg", 299.99, 10); // quantity defaults to 1
+        trolley.addProduct(p);
+        trolley.addProduct(p);
+        trolley.addProduct(p);
+        assertEquals(1, trolley.size());
+        assertEquals(3, trolley.findById("0001").getOrderedQuantity());
+    }
 }
