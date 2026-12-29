@@ -9,7 +9,10 @@ public class OrganisedTrolley extends Trolley {
         if (existing != null) {
             existing.setOrderedQuantity(existing.getOrderedQuantity() + product.getOrderedQuantity());
         } else {
-            super.addProduct(product);
+            super.addProduct(new Product(
+                    product.getProductId(), product.getProductDescription(),
+                    product.getProductImageName(), product.getUnitPrice(),
+                    product.getOrderedQuantity(), product.getStockQuantity()));
         }
         Collections.sort(getProducts());
     }
