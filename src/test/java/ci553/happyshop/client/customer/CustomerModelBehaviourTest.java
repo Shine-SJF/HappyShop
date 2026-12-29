@@ -44,6 +44,7 @@ class CustomerModelBehaviourTest {
         //mock CustomerView cause checkOut() internally calls updateView() → cusView.update()
         CustomerView mockCusView = mock(CustomerView.class);
         model.cusView = mockCusView;
+        model.removeProductNotifier = mock(RemoveProductNotifier.class);
 
         // 3. Call the method you want to test
         model.checkOut();
@@ -66,6 +67,7 @@ class CustomerModelBehaviourTest {
         // Mock CustomerView
         CustomerView mockCusView = mock(CustomerView.class);
         model.cusView = mockCusView;
+        model.removeProductNotifier = mock(RemoveProductNotifier.class);
 
         model.checkOut(); //empty trolley, prints "Your trolley is empty" to the console
 
@@ -100,7 +102,7 @@ class CustomerModelBehaviourTest {
 
         CustomerView mockCusView = mock(CustomerView.class);
         model.cusView = mockCusView;
-
+        model.removeProductNotifier = mock(RemoveProductNotifier.class);
         model.checkOut(); //empty trolley, prints "Your trolley is empty" to the console
 
         Trolley trolley = model.getTrolley();
@@ -136,7 +138,7 @@ class CustomerModelBehaviourTest {
 
         CustomerView mockCusView = mock(CustomerView.class);
         model.cusView = mockCusView;
-
+        model.removeProductNotifier = mock(RemoveProductNotifier.class);
         model.checkOut(); //empty trolley, prints "Your trolley is empty" to the console
 
         Trolley trolley = model.getTrolley();

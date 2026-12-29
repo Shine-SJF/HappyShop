@@ -4,6 +4,7 @@ import ci553.happyshop.catalogue.Product;
 import ci553.happyshop.catalogue.Trolley;
 import ci553.happyshop.client.customer.CustomerModel;
 import ci553.happyshop.client.customer.CustomerView;
+import ci553.happyshop.client.customer.RemoveProductNotifier;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.orderManagement.OrderState;
 import ci553.happyshop.storageAccess.DatabaseRW;
@@ -43,6 +44,7 @@ public class UseCaseTest {
         //mock CustomerView cause checkOut() internally calls updateView() → cusView.update()
         CustomerView mockCusView = mock(CustomerView.class);
         cusModel.cusView = mockCusView;
+        cusModel.removeProductNotifier = mock(RemoveProductNotifier.class);
         // Perform checkout
         cusModel.checkOut();
 
