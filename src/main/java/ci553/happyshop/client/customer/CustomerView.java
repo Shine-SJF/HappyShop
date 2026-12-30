@@ -14,6 +14,9 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.stage.Stage;
+import javafx.scene.control.ListView;
+import ci553.happyshop.catalogue.Product;
+import java.util.ArrayList;
 
 /**
  * The CustomerView is separated into two sections by a line :
@@ -44,6 +47,7 @@ public class CustomerView  {
     private Label lbProductText;//product text info in searchPage
     private TextArea taTrolley; //in trolley Page
     private TextArea taReceipt;//in receipt page
+    private ListView<Product> lvResults; //resultList
 
     // Holds a reference to this CustomerView window for future access and management
     // (e.g., positioning the removeProductNotifier when needed).
@@ -92,6 +96,7 @@ public class CustomerView  {
         tfKeyword = new TextField();
         tfKeyword.setPromptText("Part of pro_desc (opt task)");
         tfKeyword.setStyle(UIStyle.customerTextFieldStyle);
+        tfKeyword.setOnAction(e -> cusController.doAction("Search Keyword"));
         HBox hbName = new HBox(10, laKeyword, tfKeyword);
 
         Label laPlaceHolder = new Label(  " ".repeat(15)); //create left-side spacing so that this HBox aligns with others in the layout.
@@ -116,12 +121,26 @@ public class CustomerView  {
         HBox hbSearchResult = new HBox(5, ivProduct, lbProductText);
         hbSearchResult.setAlignment(Pos.CENTER_LEFT);
 
-        VBox vbSearchPage = new VBox(15, laPageTitle, hbId, hbName, hbBtns, hbSearchResult);
+        lvResults = new ListView<>();
+        lvResults.setPrefHeight(70);
+        lvResults.setStyle(UIStyle.listViewStyle);
+        // when a result is clicked: fill the ID box and run the normal ID search
+        lvResults.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
+            if (newSel != null) {
+                tfId.setText(newSel.getProductId());
+                cusController.doAction("Search");
+            }
+        });
+        VBox vbSearchPage = new VBox(15, laPageTitle, hbId, hbName, hbBtns, hbSearchResult, lvResults);
         vbSearchPage.setPrefWidth(COLUMN_WIDTH);
         vbSearchPage.setAlignment(Pos.TOP_CENTER);
         vbSearchPage.setStyle("-fx-padding: 15px;");
 
         return vbSearchPage;
+    }
+
+    public void showResults(ArrayList<Product> products) {
+        lvResults.getItems().setAll(products);
     }
 
     private VBox CreateTrolleyPage() {

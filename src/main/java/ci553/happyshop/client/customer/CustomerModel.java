@@ -61,6 +61,14 @@ public class CustomerModel {
         updateView();
     }
 
+    void searchByKeyword() {
+        String keyword = cusView.tfKeyword.getText().trim();
+        if (!keyword.isEmpty()) {
+            ArrayList<Product> results = databaseRW.searchProductByKeyword(keyword);
+            cusView.showResults(results);
+        }
+    }
+
     // Decides searchResult and the display text from a looked-up product.
     // Separated from the view so it can be unit-tested directly.
     void applySearchResult(String productId, Product product){

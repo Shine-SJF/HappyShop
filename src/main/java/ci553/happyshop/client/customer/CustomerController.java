@@ -20,6 +20,9 @@ public class CustomerController {
             case "OK & Close":
                 cusModel.closeReceipt();
                 break;
+            case "Search Keyword":
+                cusModel.searchByKeyword();
+                break;
         }
     }
 
