@@ -83,6 +83,7 @@ public class CustomerView  {
         tfId = new TextField();
         tfId.setPromptText("eg. 0001");
         tfId.setStyle(UIStyle.customerTextFieldStyle);
+        tfId.setOnAction(e -> cusController.doAction("Search"));
 
         HBox hbId = new HBox(10, laId, tfId);
 
@@ -133,11 +134,11 @@ public class CustomerView  {
 
         Button btnCancel = new Button("Cancel");
         btnCancel.setOnAction(this::buttonClicked);
-        btnCancel.setStyle(UIStyle.buttonStyle);
+        btnCancel.setStyle(UIStyle.grayFillBtnStyle);
 
         Button btnCheckout = new Button("Check Out");
         btnCheckout.setOnAction(this::buttonClicked);
-        btnCheckout.setStyle(UIStyle.buttonStyle);
+        btnCheckout.setStyle(UIStyle.greenFillBtnStyle);
 
         HBox hbBtns = new HBox(10, btnCancel,btnCheckout);
         hbBtns.setStyle("-fx-padding: 15px;");
