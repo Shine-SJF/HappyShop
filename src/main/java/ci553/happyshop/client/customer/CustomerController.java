@@ -26,4 +26,18 @@ public class CustomerController {
         }
     }
 
+    public void doAction(String action, String productId) {
+        switch (action) {
+            case "Increase":
+                cusModel.increaseQuantity(productId);
+                break;
+            case "Decrease":
+                cusModel.decreaseQuantity(productId);
+                break;
+            case "Remove":
+                cusModel.removeFromTrolley(productId);
+                break;
+        }
+    }
+
 }

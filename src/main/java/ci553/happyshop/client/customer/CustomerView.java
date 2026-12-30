@@ -45,7 +45,7 @@ public class CustomerView  {
     //four UI controls needs updating when program going on
     private ImageView ivProduct; //image area in searchPage
     private Label lbProductText;//product text info in searchPage
-    private TextArea taTrolley; //in trolley Page
+    private ListView<Product> lvTrolley; //trolley page: one selectable/interactive row per product line
     private TextArea taReceipt;//in receipt page
     private ListView<Product> lvResults; //resultList
 
@@ -143,13 +143,46 @@ public class CustomerView  {
         lvResults.getItems().setAll(products);
     }
 
+    public void showTrolley(ArrayList<Product> products) {
+        lvTrolley.getItems().setAll(products);
+    }
+
     private VBox CreateTrolleyPage() {
         Label laPageTitle = new Label("🛒🛒  Trolley 🛒🛒");
         laPageTitle.setStyle(UIStyle.labelTitleStyle);
 
-        taTrolley = new TextArea();
-        taTrolley.setEditable(false);
-        taTrolley.setPrefSize(WIDTH/2, HEIGHT-50);
+        lvTrolley = new ListView<>();
+        lvTrolley.setPrefSize(WIDTH / 2, HEIGHT - 50);
+        lvTrolley.setStyle(UIStyle.listViewStyle);
+        lvTrolley.setCellFactory(list -> new ListCell<Product>() {
+            private final Button btnMinus  = new Button("-");
+            private final Button btnPlus   = new Button("+");
+            private final Button btnRemove = new Button("Remove");
+            private final Label  lbLine    = new Label();
+            private final Region spacer    = new Region();          // pushes buttons to the right
+            private final HBox   box       = new HBox(8, lbLine, spacer, btnMinus, btnPlus, btnRemove);
+
+            {   // instance initialiser: runs ONCE per cell, wires the buttons up
+                box.setAlignment(Pos.CENTER_LEFT);
+                HBox.setHgrow(spacer, Priority.ALWAYS);
+                btnMinus.setOnAction(e  -> cusController.doAction("Decrease", getItem().getProductId()));
+                btnPlus.setOnAction(e   -> cusController.doAction("Increase", getItem().getProductId()));
+                btnRemove.setOnAction(e -> cusController.doAction("Remove",   getItem().getProductId()));
+            }
+
+            @Override
+            protected void updateItem(Product p, boolean empty) {
+                super.updateItem(p, empty);
+                if (empty || p == null) {
+                    setGraphic(null);                               // blank rows stay blank
+                } else {
+                    lbLine.setText(p.getProductDescription()
+                            + "   x" + p.getOrderedQuantity()
+                            + "   £" + String.format("%.2f", p.getUnitPrice() * p.getOrderedQuantity()));
+                    setGraphic(box);                                // draw our custom row
+                }
+            }
+        });
 
         Button btnCancel = new Button("Cancel");
         btnCancel.setOnAction(this::buttonClicked);
@@ -159,11 +192,11 @@ public class CustomerView  {
         btnCheckout.setOnAction(this::buttonClicked);
         btnCheckout.setStyle(UIStyle.greenFillBtnStyle);
 
-        HBox hbBtns = new HBox(10, btnCancel,btnCheckout);
+        HBox hbBtns = new HBox(10, btnCancel, btnCheckout);
         hbBtns.setStyle("-fx-padding: 15px;");
         hbBtns.setAlignment(Pos.CENTER);
 
-        vbTrolleyPage = new VBox(15, laPageTitle, taTrolley, hbBtns);
+        vbTrolleyPage = new VBox(15, laPageTitle, lvTrolley, hbBtns);
         vbTrolleyPage.setPrefWidth(COLUMN_WIDTH);
         vbTrolleyPage.setAlignment(Pos.TOP_CENTER);
         vbTrolleyPage.setStyle("-fx-padding: 15px;");
@@ -207,7 +240,6 @@ public class CustomerView  {
     public void update(String productImageName, String productTextInfo, String trolley, String receipt) {
         ivProduct.setImage(new Image(productImageName));
         lbProductText.setText(productTextInfo);
-        taTrolley.setText(trolley);
         if (!receipt.equals("")) {
             showTrolleyOrReceiptPage(vbReceiptPage);
             taReceipt.setText(receipt);

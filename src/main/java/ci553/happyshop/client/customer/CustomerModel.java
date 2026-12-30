@@ -112,6 +112,21 @@ public class CustomerModel {
         updateView();
     }
 
+    void increaseQuantity(String productId) {
+        trolley.increaseQuantity(productId);
+        updateView();
+    }
+
+    void decreaseQuantity(String productId) {
+        trolley.decreaseQuantity(productId);
+        updateView();
+    }
+
+    void removeFromTrolley(String productId) {
+        trolley.removeById(productId);
+        updateView();
+    }
+
     public void checkOut()  {
         if(!trolley.getProducts().isEmpty()){
             // Group the products in the trolley by productId to optimize stock checking
@@ -208,6 +223,7 @@ public class CustomerModel {
             searchResultImageName = "imageHolder.jpg";
         }
         cusView.update(searchResultImageName, searchResultProductText, trolleyContentsText, receiptContentsText);
+        cusView.showTrolley(trolley.getProducts());
     }
      // extra notes:
      //Path.toUri(): Converts a Path object (a file or a directory path) to a URI object.

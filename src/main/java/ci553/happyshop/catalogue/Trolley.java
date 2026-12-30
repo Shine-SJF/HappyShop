@@ -39,6 +39,23 @@ public class Trolley {
         products.removeIf(p -> p.getProductId().equals(productId));
     }
 
+    public void increaseQuantity(String productId) {
+        Product p = findById(productId);
+        if (p != null  && p.getOrderedQuantity() < p.getStockQuantity()) {
+            p.setOrderedQuantity(p.getOrderedQuantity() + 1);
+        }
+    }
+
+    public void decreaseQuantity(String productId) {
+        Product p = findById(productId);
+        if (p != null) {
+            p.setOrderedQuantity(p.getOrderedQuantity() - 1);
+            if(p.getOrderedQuantity()<=0){
+                removeById(productId);
+            }
+        }
+    }
+
     public ArrayList<Product> getProducts() {
         return products;
     }
